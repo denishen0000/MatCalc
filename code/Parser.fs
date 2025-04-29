@@ -1,5 +1,6 @@
 module Parser
 open System
+open Combinator
 
 (*
  <expr >::=< operation >< expr > | < matrix >< expr > | < eqn >< expr > | < assing >< expr >
@@ -23,3 +24,17 @@ open System
  <d>::= 0|1|2|3|4|5|6|7|8|9
 
 *)
+
+
+
+let pexpr, exprImpl = recparser()
+
+//parsing numbers
+let pnumber = (pmany1 pdigit) |>> stringify |>> int
+let pnegnumber = pseq (pstr "-") (pmany1 pdigit |>> stringify) (fun(a,b) -> "-" + b) |>> int
+
+let pnum = pnegnumber <|> pnumber
+
+//parsing a letter
+let pltr = pupper <|> pletter 
+
