@@ -25,9 +25,15 @@ open Combinator
 
 *)
 
+type Expr = 
+| Matrix
+| Size of SizeRecord
+
+type SizeRecord = {row: int; col: int}
 
 
-let pexpr, exprImpl = recparser()
+//for future use
+//let pexpr, exprImpl = recparser()
 
 //parsing numbers
 let pnumber = (pmany1 pdigit) |>> stringify |>> int
@@ -38,3 +44,26 @@ let pnum = pnegnumber <|> pnumber
 //parsing a letter
 let pltr = pupper <|> pletter 
 
+//more numbers!
+let rec pmorenum = pseq (pnum pchar ',' |> (fun a -> a::[])) pmorenum (fun(a,b) -> a::b) <|> (pnum |> (fun a -> a::[])) //TODO: idk what to do with epsilon
+
+ <col >::= row{< num >,< row >}| < num >,< morenum > |
+
+//Comment: I think we just need to specity row or column once rather than doing it for every row. 
+
+//let pcol = pseq (pstr "row"
+
+
+let pmatrix = (pmany1 prow) <|> (pmany1 pcol)
+
+
+exprImpl = pmatrix //will be changed to match implementation
+
+let grammar = pleft expr peof
+
+let parse (input: string) = 
+  let i = prepare input
+  let result = grammar i
+  match result with
+  | Success(ast, _) -> Some ast
+  | Failure(_,_) -> None
