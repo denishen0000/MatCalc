@@ -51,7 +51,7 @@ let rec pmorenum = pseq (pnum pchar ',' |> (fun a -> a::[])) pmorenum (fun(a,b) 
 
 //Comment: I think we just need to specity row or column once rather than doing it for every row. 
 
-//let pcol = pseq (pstr "row"
+//let pcol = pseq (pstr "row" (pbetween pchar'{'  <sth>  pchar'}') 
 
 
 let pmatrix = (pmany1 prow) <|> (pmany1 pcol)
