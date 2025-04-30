@@ -1,6 +1,7 @@
 module Parser
 open System
 open Combinator
+open AST
 
 (*
  <expr >::=< operation >< expr > | < matrix >< expr > | < eqn >< expr > | < assing >< expr >
@@ -29,12 +30,68 @@ open Combinator
 
 let pexpr, exprImpl = recparser()
 
-//parsing numbers
-let pnumber = (pmany1 pdigit) |>> stringify |>> int
-let pnegnumber = pseq (pstr "-") (pmany1 pdigit |>> stringify) (fun(a,b) -> "-" + b) |>> int
+let pad p = pbetween pws0 p pws0
 
-let pnum = pnegnumber <|> pnumber
+let number : Parser<Expr> = 
+  (pseq (pchar '-' |>> string) (pmany1 pdigit |>> stringify)
+    (fun (a, b) -> JNumber (int (a + b))))
+  <|>
+  (pmany1 pdigit
+    |>> stringify
+    |>> int
+    |>> Number)
+    <!> "num"
 
-//parsing a letter
-let pltr = pupper <|> pletter 
+let c_num = pseq pchar ',' (pad number) (fun (x,y) -> [y])
 
+let colrow_inner = pseq number (pmany0 c_num) (fun (x.y) -> x::y) 
+  
+let pcol = pbetween (pstr "col{" colrow_inner pstr "}") 
+  
+  |>> fun (l,r) -> Col (l,r)
+  <!> "col"
+
+let prow = pbetween (pstr "row{" colrow_inner pstr "}") 
+  
+  |>> fun (l,r) -> Row (l,r)
+  <!> "row"
+
+let pmatrx = 
+  pmany1 pcol |>> fun a -> Cols (a)
+  <|>
+  pmany1 prow |>> fun a -> Rows (a)
+
+let plus =
+    pseq
+      (pad expr)
+      (pright
+        (pad pchar '+')
+        (pad expr)
+      )
+      (fun (l,r) -> Plus (l,r))
+    <!> "plus"
+
+let mult =
+    pseq
+      (pad expr)
+      (pright
+        (pad pchar '*')
+        (pad expr)
+      )
+      (fun (l,r) -> Mult (l,r))
+    <!> "plus"
+
+exprImpl := plus <|> mult <|> pmatrx <!> "expr"
+
+let grammar = pleft expr peof <!> "grammar"
+
+let parse (input: string) : Expr option =
+    // change DEBUG above to make the
+    // <!> parser print or not print
+    let i = if DEBUG then
+                debug input
+            else
+                prepare input
+    match grammar i with
+    | Success(ast,_) -> Some ast
+    | Failure(_,_) -> None
