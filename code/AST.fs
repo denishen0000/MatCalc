@@ -2,9 +2,9 @@ module AST
 open System
 type Number =  Num of int 
 
-
 type Col = Col of Number list
 type Row = Row of Number list
+
 type MatrixRepr =
     | Cols of Col list
     | Rows of Row list 
