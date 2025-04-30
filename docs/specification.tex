@@ -29,7 +29,7 @@
 \rhead{\today}
 \lfoot{CSCI 334: Principles of Programming Languages}
 \cfoot{\thepage}
-\rfoot{Spring 2024}
+\rfoot{Spring 2025}
 
 % Some commands for changing header and footer format
 \renewcommand{\headrulewidth}{0.4pt}
@@ -50,11 +50,12 @@
 
 % DON'T CHANGE ANYTHING ABOVE HERE
 
-% Edit below as instructed
+% Edit below as instructed.
+% IF YOU EDITED CORRECTLY, all the big orange blocks should be gone.
 
-\title{SnappyLanguageName Language Specification} % Replace SnappyLanguageName with your project's name
+\title{MatC Language Specification} % Replace SnappyLanguageName with your project's name
 
-\author{Partner One \and Parnter Two} % Replace these with real partner names.
+\author{Denis Sotnichenko \and Yukina Yamaguchi} % Replace these with real partner names.
 
 \begin{document}
   
@@ -62,27 +63,130 @@
 
 \subsection*{Introduction}
 
-\todo[inline]{Delete this TODO and replace with 2+ paragraphs.}
+
+Our language seeks to ease the difficulty of inputting matrices to a computer, given the difference between computer programs having a one-line input structure and matrices having multiple rows. There is also some complexity regarding the difficulty of coding a system that is capable of doing matrix calculations (such as converting them into reduced row-echelon forms or multiplication) which we seek to address. 
+
+
+\vspace{10pt}
+
+We believe that a program capable of matrix calculation warrants the creation of a specific programming language since matrix calculation can be hard to implement using in the common programming languages. Our main goal while building this programming language is to make the program more accessible for the user. For example, by allowing an intuitive for a one-line representation of matrices, which can be hard to type since it usually has multiple rows. Moreover, by making the terms for input straightforward and self-explanatory, the user will be able compute complicated result for matrices intuitively (which is hard to in languages like Java or python without any external libraries).
+
 
 \subsection*{Design Principles}
 
-\todo[inline]{Delete this TODO and replace with 1+ paragraphs.}
+
+ The aim of this language is to be capable of matrix calculations that can be complicated otherwise, both in terms of inputting the information to a computer and in coding a program that is capable of such calculations. The technical part of the work is to find a way to convert a matrix into a form that a user can easily input and a computer can understand, and to make functions that is capable of matrix operations. 
+
+ \vspace{10pt}
+
+ At the moment, our main idea is to input a matrix a list of rows/cols as matrix is often seen as such in Math. Hence, by performing operation on the rows or cols we will implement different features of our language.
 
 \subsection*{Examples}
 
-\todo[inline]{Delete this TODO and replace with 3+ examples and accompanying descriptions.}
+
+
+\textit{Example 1}
+
+\vspace{10pt}
+
+A:=row\{1,2,3\}row\{1,2,3\}row\{1,2,3\}
+
+det(A)
+
+$B=(A)^{-1}$
+
+\vspace{10pt}
+
+\textit{Example 2}
+
+\vspace{10pt}
+
+C:=row\{1,1,1\}row\{1,1,1\}row\{1,1,1\}+col\{1,2,3\}col\{1,2,3\}col\{1,2,3\}
+
+$(C)^{T}$
+
+B=C*det(C)
+
+\vspace{10pt}
+
+\textit{Example 3}
+
+\vspace{10pt}
+
+A:=row\{1,1,1\}row\{1,1,1\}row\{1,1,1\}+col\{1,2,3\}col\{1,2,3\}col\{1,2,3\}
+
+y=(Ax= col{0,0,0})
+
+
+
 
 \subsection*{Language Concepts}
 
-\todo[inline]{Delete this TODO and replace with 1+ paragraphs.}
+
+The primitives of this language will be numbers (0,1,...,9), symbols that will help denote the matrix/operation in a text-like manner, and words that can denote functions that can be applied to the matrix that the user seeks. The combining forms will turn these inputs into a singular/non-singular matrix that is stored by either its rows or columns, in the form of a nested list. There will be functions that can be applied to matrices that the user inputs to the program. All functions can be applied recursively in the final version.
 
 \subsection*{Formal Syntax}
 
-\todo[inline]{Delete this TODO and replace with BNF.}
+
+We realize that the BNF shown below still lacks some necessary elements, such as correct assignment operator implementation, and does not support addition of 3 matrices. We plan to address this problems in the coming week.
+
+
+\vspace{10pt}
+
+$<expr> ::=  <operation><expr>|<matrix><expr>|<eqn><expr>|<assing><expr>$
+
+$<assign> ::= <uvar> = <matrix>$
+
+$<equation> ::= <matrix><var>=<vector>$
+
+$<vector> = <col>|<row>$
+
+$<operation> ::= <plus>|<subt>|<mult>|<inv>|<det>|<transpose>$
+
+$<plus> ::= <matrix>+<matrix>$
+
+$<subt> ::= <matrix>-<matrix>$
+
+$<mult> ::= <matrix>*<matrix>$
+
+$<inv>  ::= (<matrix>)^{-1}$
+
+$<transpose> = (<matrix>)^{T}$
+
+$<det> = det(<matrix>)$
+
+$<matrix> ::= <row>^+|<col>^+$
+
+$<col> ::=row\{<num>,<row>\}|<num>,<morenum>|$
+
+$<col> ::=col\{<num>,<col>\}|<num>,<morenum>|$
+
+$<morenum> = <num>, <morenum>|<num>|\epsilon$
+
+$<var> = a|b|c|e|\dots |z$
+
+$<uvar> = A|B|C|D|\dots|Z$
+
+$ <num> ::= <d>^+ $
+
+$ <d> ::= 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 $
+
+ 
+
+ 
 
 \subsection*{Semantics}
 
-\todo[inline]{Delete this TODO and replace with as much text as is needed.}
+ The primitive kinds of values in our system would be numbers, symbols, and strings that formulate words that correspond to certain functions or actions that are part of the program. The combining form of our language would be numbers in a sequence, most likely a list of lists where the numbers are stored in an inner list (either in accordance to rows or columns) that is part of a larger list that represents a matrix. Then, if there are any inputs that require a function or action to be done on a matrix, our combined form would take the matrix, and put it through a programmed series of actions and return the output. 
+
+ \vspace{10pt}
+ 
+ Our program will read the input of the user, which will be a matrix (or several) and functions or operations that the user wants to apply to the matrix. The output will be a printed result of the operation the user inputs. (There may be a way to prettyprint matrices onto the screen if possible, probably by creating new lines and printing out each number such that they align well)
+
+ \vspace{10pt}
+
+We are not quite sure how do to do so, but in the ideal world, our language would be able to store the values in corresponding variables and then use them later in a program to give an output. In this case, the value-storing variables will also represent a combining form, e.g. matrix or num. For example, the input of the $A=col\{1,2\}col\{1,2\}$ would store a matrix in a variable $A$.
+ 
 
 % DO NOT DELETE ANYTHING BELOW THIS LINE
 \end{document}
