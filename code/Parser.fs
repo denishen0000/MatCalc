@@ -46,12 +46,12 @@ let colrow_inner = pseq number (pmany0 c_num) (fun (x,y) -> x::y)
   
 let pcol = 
     pbetween (pstr "col{") colrow_inner (pstr "}") 
-    |>> fun (a) -> {init_col= a}
+    |>> Col
     <!> "col"
 
 let prow = 
     pbetween (pstr "row{") colrow_inner (pstr "}") 
-    |>> fun (a) -> {init_row = a}
+    |>> Row
     <!> "row" 
 
 let pmatrixRepr =
@@ -61,30 +61,54 @@ let pmatrixRepr =
     <!> "matrix representation"
 
 let pmatrix =
-    pmatrixRepr
-    |>> Expr.Matrix // Create Matrix record
+    pmatrixRepr |>> (fun mtxRepr ->
+        match mtxRepr with
+        | Rows(rows) ->
+            let num_row = List.length rows
+            let num_col = 
+                match rows with
+                | (Row a)::_ -> List.length a  
+                | [] -> 0
+            { mat = mtxRepr
+              num_row = num_row
+              num_col = num_col
+              col_given = false }
+        | Cols(cols) ->
+            let num_col = List.length cols
+            let num_row =
+                match cols with
+                | (Col a)::_ -> List.length a  
+                | [] -> 0
+            { mat = mtxRepr
+              num_row = num_row
+              num_col = num_col
+              col_given = true }
+    )
+    |>> Expr.Mat
     <!> "matrix"
+let term = 
+    pmatrix <!> "term"
 
 let plus = 
     pseq
-        (pad expr)
+        (pad term)
         (pright (pad (pchar '+')) (pad expr))
-        (fun (l, r) -> Expr.Plus(l, r))  // Explicit Expr.Plus
+        (fun (l, r) -> Expr.Plus(l, r))
     <!> "plus"
 
 let mult = 
     pseq
-        (pad expr)
+        (pad term)
         (pright (pad (pchar '*')) (pad expr))
-        (fun (l, r) -> Expr.Mult(l, r))  // Explicit Expr.Mult
+        (fun (l, r) -> Expr.Mult(l, r))
     <!> "mult"
-
 
 exprImpl := 
     plus
     <|> mult
-    <|> pmatrix
+    <|> term
     <!> "expression"
+
     
 let grammar = pleft expr peof <!> "grammar"
 
@@ -95,3 +119,4 @@ let parse (input: string) : Expr option =
     match grammar i with
     | Success(ast,_) -> Some ast
     | Failure(_,_) -> None
+ 

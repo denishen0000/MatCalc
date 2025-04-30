@@ -3,14 +3,14 @@ open System
 type Number =  Num of int 
 
 
-type Col = {init_col: Number list}
-type Row = {init_row: Number list}
+type Col = Col of Number list
+type Row = Row of Number list
 type MatrixRepr =
     | Cols of Col list
-    | Rows of Row list
+    | Rows of Row list 
 
-type Matrix = { mat: MatrixRepr} // add # of rows and cols later
+type Matrix = { mat: MatrixRepr; num_row: int; num_col: int; col_given: Boolean} // add # of rows and cols later
 type Expr =
-    | Matrix of MatrixRepr
+    | Mat of Matrix
     | Plus of Expr * Expr
     | Mult of Expr * Expr
