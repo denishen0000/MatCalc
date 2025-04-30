@@ -51,11 +51,16 @@ let rec prettyprint(i: Expr): string =
  | Plus (a, b) -> prettyprint a + " + " + prettyprint b
  | Mult (a, b) -> prettyprint a + " * " + prettyprint b
 
-
+let usage() =
+    printfn "Usage: dotnet run <program.matcalc>"
+    exit 1
 
 
 [<EntryPoint>]
 let main args =
+  if Array.length args <> 1 then
+        printfn "ERROR: Must provide an input matcalc program."
+        usage()
   let filename = args.[0]
   let input = System.IO.File.ReadAllText filename
   let ast_maybe = parse input
