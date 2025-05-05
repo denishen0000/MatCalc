@@ -1,1 +1,1 @@
-row{2}row{0,2} * row{4,0}row{0,4}
+row{2,0}row{0,2} + col{4,2}col{2,4}
