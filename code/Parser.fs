@@ -87,8 +87,13 @@ let pmatrix =
     )
     |>> Expr.Mat
     <!> "matrix"
+
+let ptranspose =
+  pleft (pad pmatrix) (pstr "^T")
+  |>> Expr.Transpose
+
 let term = 
-    pmatrix <!> "term"
+    ptranspose <|> pmatrix <!> "term"
 
 let plus = 
     pseq
@@ -102,11 +107,15 @@ let mult =
         (pad term)
         (pright (pad (pchar '*')) (pad expr))
         (fun (l, r) -> Expr.Mult(l, r))
+    <|> term 
     <!> "mult"
+
+
 
 exprImpl := 
     plus
     <|> mult
+    <|> ptranspose
     <|> term
     <!> "expression"
 

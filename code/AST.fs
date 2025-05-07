@@ -15,3 +15,4 @@ type Expr =
     | Mat of Matrix
     | Plus of Expr * Expr
     | Mult of Expr * Expr
+    | Transpose of Expr

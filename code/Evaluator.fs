@@ -251,3 +251,7 @@ let rec eval (e: Expr) : Expr =
         let lres = eval lhs
         let rres = eval rhs
         matMult lres rres
+    | Transpose (inside) ->
+      let m = eval inside
+      let transposed = transpose m
+      transposed
