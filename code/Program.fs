@@ -4,7 +4,6 @@ open Parser
 open AST
 open Evaluator
 
-
 (*
 type Col = Col of Number list
 type Row = Row of Number list
@@ -20,30 +19,21 @@ type Expr =
    | Mult of Expr * Expr
 *)
 
-
 //prettyprint and their helpers
 let numtostring(i: Number): string =
  string i
 
-
 let rowpp(Row nums: Row): string = System.Environment.NewLine + (nums |> List.map numtostring |> List.fold (fun acc x -> acc + " " + x) "" )
-
-
-
 
 let rowspp (i: MatrixRepr): string =
  match i with
  | Cols _ -> "will come back to this"
  | Rows a -> a |> List.map rowpp |> List.fold (fun acc x -> acc + x) ""
 
-
 let matpp (i: Matrix): string =
  match i.mat with
  | Cols _ -> "will be back"
  | Rows _ -> rowspp i.mat
-
-
-
 
 let rec prettyprint(i: Expr): string =
  match i with
@@ -54,7 +44,6 @@ let rec prettyprint(i: Expr): string =
 let usage() =
     printfn "Usage: dotnet run <program.matcalc>"
     exit 1
-
 
 [<EntryPoint>]
 let main args =

@@ -88,44 +88,53 @@ let pmatrix =
     |>> Expr.Mat
     <!> "matrix"
 
-let ptranspose =
-  pleft (pad pmatrix) (pstr "^T")
-  |>> Expr.Transpose
-
 let term = 
-    ptranspose <|> pmatrix <!> "term"
+    pmatrix <!> "term"
 
+// Plus operator (now properly guarded)
 let plus = 
     pseq
         (pad term)
         (pright (pad (pchar '+')) (pad expr))
         (fun (l, r) -> Expr.Plus(l, r))
+    <|> term
     <!> "plus"
 
+// Mult operator (now properly guarded)
 let mult = 
     pseq
         (pad term)
         (pright (pad (pchar '*')) (pad expr))
         (fun (l, r) -> Expr.Mult(l, r))
-    <|> term 
+    <|> term
     <!> "mult"
 
+// Parentheses handling (safe version)
+let parens =
+    pbetween (pchar '(') expr (pchar ')')
+    <!> "parens"
 
+// Transpose handling (safe version)
+let ptranspose =
+    pleft (pad (parens <|> term)) (pstr "^T")
+    |>> Expr.Transpose
+    <!> "transpose"
 
+// Final expression (order matters!)
 exprImpl := 
-    plus
+    ptranspose
     <|> mult
-    <|> ptranspose
+    <|> plus
+    <|> parens
     <|> term
     <!> "expression"
-
     
 let grammar = pleft expr peof <!> "grammar"
 
 let parse (input: string) : Expr option =
     // change DEBUG above to make the
     // <!> parser print or not print
-    let i = prepare input
+    let i = debug input
     match grammar i with
     | Success(ast,_) -> Some ast
     | Failure(_,_) -> None
