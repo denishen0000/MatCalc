@@ -20,6 +20,7 @@ type Expr =
 *)
 
 //prettyprint and their helpers
+//TODO finish prettyprint
 let numtostring(i: Number): string =
  string i
 

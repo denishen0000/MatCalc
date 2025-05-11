@@ -14,5 +14,6 @@ type Matrix = { mat: MatrixRepr; num_row: int; num_col: int; col_given: Boolean}
 type Expr =
     | Mat of Matrix
     | Plus of Expr * Expr
+    | Minus of Expr * Expr
     | Mult of Expr * Expr
     | Transpose of Expr

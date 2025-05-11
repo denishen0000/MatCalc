@@ -2,6 +2,9 @@ module Evaluator
 open Parser
 open AST
 
+//TODO implement matrix checker: is it an actual matrix?
+//TODO implement the checkers for all operations
+
 let transpose matrix =
     match matrix with
     | Expr.Mat m ->
@@ -236,7 +239,90 @@ let matPlus m1 m2 =
        printfn "Error: can only multiply matrices"
        exit 1  
 
+let sub_two_rows (Row row1) (Row row2) =
+    Row (List.map2 (fun (Num a) (Num b) -> Num(a-b)) row1 row2)
 
+let sub_two_cols (Col col1) (Col col2) =
+    Col (List.map2 (fun (Num a) (Num b) -> Num(a-b)) col1 col2)
+
+let matMinus m1 m2 =
+  
+  match m1,m2 with
+  | Mat a, Mat b ->
+    match a.col_given, b.col_given with 
+    | false, false   ->
+      let rowCount1 = a.num_row
+      let colCount1 = a.num_col
+      let rowCount2 = b.num_row
+      let colCount2 = b.num_col
+      if not (rowCount1 = rowCount2) || not (colCount1 = colCount2) then 
+        failwith "Cannot add matrices with different dimensions"
+      else
+        match a.mat, b.mat with
+        |Rows rows_list1, Rows rows_list2 ->
+          Expr.Mat {
+                mat = Rows (List.map2 (fun (r1) (r2)-> sub_two_rows r1 r2) rows_list1 rows_list2)
+                num_row = a.num_row
+                num_col = b.num_col
+                col_given = true
+            }
+        |_ -> exit 1      
+    | false, true  -> 
+      let b_row = col_to_row (Mat b)
+      let rowCount1 = a.num_row
+      let colCount1 = a.num_col
+      let rowCount2 = b_row.num_row
+      let colCount2 = b_row.num_col
+      if not (rowCount1 = rowCount2) || not (colCount1 = colCount2) then 
+        failwith "Cannot add matrices with different dimensions"
+      else
+        match a.mat, b_row.mat with
+        |Rows rows_list1, Rows rows_list2 ->
+          Expr.Mat {
+                mat = Rows (List.map2 (fun (r1) (r2)-> sub_two_rows r1 r2) rows_list1 rows_list2)
+                num_row = a.num_row
+                num_col = b_row.num_col
+                col_given = true
+            }
+        |_ -> exit 1 
+    | true, false  -> 
+      let a_row = col_to_row (Mat a)
+      let rowCount1 = a_row.num_row
+      let colCount1 = a_row.num_col
+      let rowCount2 = b.num_row
+      let colCount2 = b.num_col
+      if not (rowCount1 = rowCount2) || not (colCount1 = colCount2) then 
+        failwith "Cannot add matrices with different dimensions"
+      else
+        match a_row.mat, b.mat with
+        |Rows rows_list1, Rows rows_list2 ->
+          Expr.Mat {
+                mat = Rows (List.map2 (fun (r1) (r2)-> sub_two_rows r1 r2) rows_list1 rows_list2)
+                num_row = a_row.num_row
+                num_col = b.num_col
+                col_given = true
+            }
+        |_ -> exit 1      
+    | true, true -> 
+      let rowCount1 = a.num_row
+      let colCount1 = a.num_col
+      let rowCount2 = b.num_row
+      let colCount2 = b.num_col
+      if not (rowCount1 = rowCount2) || not (colCount1 = colCount2) then 
+        failwith "Cannot add matrices with different dimensions"
+      else
+        match a.mat, b.mat with
+        |Cols cols_list1, Cols cols_list2 ->
+          Expr.Mat {
+                mat = Cols (List.map2 (fun (r1) (r2)-> sub_two_cols r1 r2) cols_list1 cols_list2)
+                num_row = a.num_row
+                num_col = b.num_col
+                col_given = true
+            }
+        |_ -> exit 1      
+  |_,_-> 
+       printfn "Error: can only multiply matrices"
+       exit 1  
 
 let rec eval (e: Expr) : Expr =
     match e with
@@ -245,11 +331,19 @@ let rec eval (e: Expr) : Expr =
         // eval lhs + eval rhs
         let lres = eval lhs
         let rres = eval rhs
+        
         matPlus lres rres
+    | Minus (lhs,rhs) ->
+        // eval lhs + eval rhs
+        let lres = eval lhs
+        let rres = eval rhs
+        
+        matMinus lres rres
     | Mult (lhs,rhs) ->
         // eval lhs + eval rhs
         let lres = eval lhs
         let rres = eval rhs
+
         matMult lres rres
     | Transpose (inside) ->
       let m = eval inside

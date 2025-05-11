@@ -91,40 +91,45 @@ let pmatrix =
 let term = 
     pmatrix <!> "term"
 
-// Plus operator (now properly guarded)
 let plus = 
     pseq
         (pad term)
         (pright (pad (pchar '+')) (pad expr))
         (fun (l, r) -> Expr.Plus(l, r))
-    <|> term
+   
     <!> "plus"
 
-// Mult operator (now properly guarded)
+let minus = 
+    pseq
+        (pad term)
+        (pright (pad (pchar '-')) (pad expr))
+        (fun (l, r) -> Expr.Minus(l, r))
+    
+    <!> "minus"
+
+
 let mult = 
     pseq
         (pad term)
         (pright (pad (pchar '*')) (pad expr))
         (fun (l, r) -> Expr.Mult(l, r))
-    <|> term
+   
     <!> "mult"
 
-// Parentheses handling (safe version)
 let parens =
     pbetween (pchar '(') expr (pchar ')')
     <!> "parens"
 
-// Transpose handling (safe version)
 let ptranspose =
     pleft (pad (parens <|> term)) (pstr "^T")
     |>> Expr.Transpose
     <!> "transpose"
 
-// Final expression (order matters!)
 exprImpl := 
     ptranspose
     <|> mult
     <|> plus
+    <|> minus
     <|> parens
     <|> term
     <!> "expression"
