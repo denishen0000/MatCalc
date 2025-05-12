@@ -87,29 +87,74 @@ let pmatrix =
     )
     |>> Expr.Mat
     <!> "matrix"
+
 let term = 
     pmatrix <!> "term"
 
-let plus = 
-    pseq
-        (pad term)
-        (pright (pad (pchar '+')) (pad expr))
-        (fun (l, r) -> Expr.Plus(l, r))
-    <!> "plus"
+let parens =
+    pbetween (pchar '(') expr (pchar ')')
+    <!> "parens"
 
-let mult = 
+
+let ptranspose =
+    pleft (pad (parens <|> term <|> expr)) (pstr "^T")
+    |>> Expr.Transpose
+    <!> "transpose"
+
+
+let plusminus_inner = 
     pseq
-        (pad term)
-        (pright (pad (pchar '*')) (pad expr))
+        (pad (ptranspose <|> term <|> parens))
+        (pright (pad (pchar '-')) (pad ptranspose <|> term <|> parens))
+        (fun (l, r) -> Expr.PlusMinus (l, r,false))
+    <|>
+    pseq
+        (pad (ptranspose <|> term <|> parens))
+        (pright (pad (pchar '+')) (pad ptranspose <|> term <|> parens))
+        (fun (l, r) -> Expr.PlusMinus(l, r, true))
+    <!> "plusminus"
+
+let plusminus = 
+    pseq
+        (pad (plusminus_inner <|> ptranspose <|> term <|> parens))
+        (pright (pad (pchar '-')) (pad expr))
+        (fun (l, r) -> Expr.PlusMinus (l, r,false))
+    <|>
+    pseq
+        (pad (plusminus_inner <|> ptranspose <|> term <|> parens))
+        (pright (pad (pchar '+')) (pad expr))
+        (fun (l, r) -> Expr.PlusMinus(l, r, true))
+    <|> plusminus_inner
+    <!> "plusminus"
+
+let rec mult_inner = 
+    pseq
+        (pad (ptranspose <|> term <|> parens))
+        (pright (pad (pchar '*')) (pad (ptranspose <|> term <|> parens)))
         (fun (l, r) -> Expr.Mult(l, r))
+   
     <!> "mult"
 
+let rec mult = 
+    pseq
+        (pad (mult_inner<|>ptranspose <|> term <|> parens))
+        (pright (pad (pchar '*')) (pad expr))
+        (fun (l, r) -> Expr.Mult(l, r))
+     <|> mult_inner
+   
+    <!> "mult"
+
+
+
+
+
 exprImpl := 
-    plus
+    ptranspose
     <|> mult
+    <|> plusminus
+    <|> parens
     <|> term
     <!> "expression"
-
     
 let grammar = pleft expr peof <!> "grammar"
 
