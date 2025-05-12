@@ -29,6 +29,9 @@ open AST
 
 let expr, exprImpl = recparser()
 
+let reserved = [ "print" ]
+
+
 let pad p = pbetween pws0 p pws0
 
 let number : Parser<Number> = 
@@ -144,12 +147,31 @@ let rec mult =
    
     <!> "mult"
 
+let pvarchar: Parser<char> = pletter <|> pdigit <!> "pvarchar"
+let pvar: Parser<Expr> = pseq pletter (pmany0 pvarchar |>> stringify)
+                           (fun (c: char, s: string) -> (string c) + s)
+                           |>> (fun v ->
+                                 if List.contains v reserved then
+                                     failwith ("'" + v + "' is a reserved word.")
+                                 else
+                                     Variable v
+                               ) <!> "pvar"
+
+
+let passign = pseq (pleft (pad pvar) (pad (pstr ":="))) (pad expr) Assignment <!> "passign"
+
+let print = pright (pad (pstr "print ")) expr |>> Print <!> "print"
+
+
 exprImpl := 
     ptranspose
     <|> mult
     <|> plusminus
     <|> parens
     <|> term
+    <|> passign
+    <|> print
+    <|> pvar
     <!> "expression"
     
 let grammar = pleft expr peof <!> "grammar"
