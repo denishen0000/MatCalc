@@ -102,24 +102,45 @@ let ptranspose =
     <!> "transpose"
 
 
-let plusminus = 
+let plusminus_inner = 
     pseq
         (pad (ptranspose <|> term <|> parens))
-        (pright (pad (pchar '-')) (pad expr))
+        (pright (pad (pchar '-')) (pad ptranspose <|> term <|> parens))
         (fun (l, r) -> Expr.PlusMinus (l, r,false))
     <|>
     pseq
         (pad (ptranspose <|> term <|> parens))
-        (pright (pad (pchar '+')) (pad expr))
-        (fun (l, r) -> Expr.PlusMinus(l, r,true))
+        (pright (pad (pchar '+')) (pad ptranspose <|> term <|> parens))
+        (fun (l, r) -> Expr.PlusMinus(l, r, true))
     <!> "plusminus"
 
+let plusminus = 
+    pseq
+        (pad (plusminus_inner <|> ptranspose <|> term <|> parens))
+        (pright (pad (pchar '-')) (pad expr))
+        (fun (l, r) -> Expr.PlusMinus (l, r,false))
+    <|>
+    pseq
+        (pad (plusminus_inner <|> ptranspose <|> term <|> parens))
+        (pright (pad (pchar '+')) (pad expr))
+        (fun (l, r) -> Expr.PlusMinus(l, r, true))
+    <|> plusminus_inner
+    <!> "plusminus"
 
-let mult = 
+let rec mult_inner = 
     pseq
         (pad (ptranspose <|> term <|> parens))
+        (pright (pad (pchar '*')) (pad ptranspose <|> term <|> parens))
+        (fun (l, r) -> Expr.Mult(l, r))
+   
+    <!> "mult"
+
+let rec mult = 
+    pseq
+        (pad (mult_inner<|>ptranspose <|> term <|> parens))
         (pright (pad (pchar '*')) (pad expr))
         (fun (l, r) -> Expr.Mult(l, r))
+         <|> mult_inner
    
     <!> "mult"
 
@@ -139,7 +160,7 @@ let grammar = pleft expr peof <!> "grammar"
 let parse (input: string) : Expr option =
     // change DEBUG above to make the
     // <!> parser print or not print
-    let i = debug input
+    let i = prepare input
     match grammar i with
     | Success(ast,_) -> Some ast
     | Failure(_,_) -> None
