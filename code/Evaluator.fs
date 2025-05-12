@@ -238,7 +238,6 @@ let matPlus m1 m2 =
   |_,_-> 
     failwith "Error: can only multiply matrices"
        
-
 let sub_two_rows (Row row1) (Row row2) =
     Row (List.map2 (fun (Num a) (Num b) -> Num(a-b)) row1 row2)
 
@@ -323,7 +322,6 @@ let matMinus m1 m2 =
   |_,_-> 
     failwith "Error: can only multiply matrices"
       
-
 let rec eval (e: Expr) : Expr =
     match e with
     | Mat matrix1 -> Mat matrix1

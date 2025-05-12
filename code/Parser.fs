@@ -144,10 +144,6 @@ let rec mult =
    
     <!> "mult"
 
-
-
-
-
 exprImpl := 
     ptranspose
     <|> mult

@@ -68,7 +68,7 @@ let main args =
   let input = System.IO.File.ReadAllText filename
   let ast_maybe = parse input
   match ast_maybe with
-  | Some ast -> printfn "%A" (prettyprint (eval ast))
+  | Some ast -> printfn "%s" (prettyprint (eval ast))
   | None -> printfn "Invalid matcalc!"
   0
 
