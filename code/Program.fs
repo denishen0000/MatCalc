@@ -39,7 +39,7 @@ let matpp (i: Matrix): string =
 let rec prettyprint(i: Expr): string =
  match i with
  | Mat a -> "[ " + (matpp a) + " ]"
- | Plus (a, b) -> prettyprint a + " + " + prettyprint b
+ | PlusMinus (a, b,_) -> prettyprint a + " + " + prettyprint b
  | Mult (a, b) -> prettyprint a + " * " + prettyprint b
 
 let usage() =
@@ -55,7 +55,7 @@ let main args =
   let input = System.IO.File.ReadAllText filename
   let ast_maybe = parse input
   match ast_maybe with
-  | Some ast -> printfn "%A" (eval ast)
+  | Some ast -> printfn "%A" ((eval ast))
   | None -> printfn "Invalid matcalc!"
   0
 

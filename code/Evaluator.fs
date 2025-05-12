@@ -327,13 +327,13 @@ let matMinus m1 m2 =
 let rec eval (e: Expr) : Expr =
     match e with
     | Mat matrix1 -> Mat matrix1
-    | Plus (lhs,rhs) ->
+    | PlusMinus (lhs,rhs,true) ->
         // eval lhs + eval rhs
         let lres = eval lhs
         let rres = eval rhs
         
         matPlus lres rres
-    | Minus (lhs,rhs) ->
+    | PlusMinus (lhs,rhs,false) ->
         // eval lhs + eval rhs
         let lres = eval lhs
         let rres = eval rhs
