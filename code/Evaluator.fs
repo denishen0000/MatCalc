@@ -322,30 +322,97 @@ let matMinus m1 m2 =
         |_ -> failwith "Unhandled error"      
   |_,_-> 
     failwith "Error: can only multiply matrices"
-      
 
-let rec eval (e: Expr) : Expr =
+
+
+//prettyprint and their helpers
+let numtostring(i: Number): string =
+  match i with
+  | Num n -> 
+    let value = string n
+    let digit = value.Length
+    if digit = 1 then
+      "   " + value
+    elif digit = 2 then
+      "  " + value
+    else //this calculator assumes that it will only interact with numbers up to 2 digit
+      " " + value
+
+
+let rowpp(Row nums: Row): string = System.Environment.NewLine + "|"  + (nums |> List.map numtostring |> List.fold (fun acc x -> acc + "" + x) "" ) + "  |"
+
+let rec rowspp (i: MatrixRepr): string =
+ match i with
+ | Cols _ -> "should not happen 1" //everything should be in rows
+ | Rows a -> a |> List.map rowpp |> List.fold (fun acc x -> acc + x) "" 
+
+let matpp (i: Matrix): string =
+ match i.mat with
+ | Cols _ -> "should not happen 2" //everything should be in rows
+ | Rows _ -> rowspp i.mat
+
+let rec prettyprint(i: Expr): string =
+ match i with
+ | Mat a -> 
+   match a.mat with
+     | Cols x -> matpp (col_to_row (Mat a))
+     | Rows x -> matpp a
+ | PlusMinus (a, b,_) -> prettyprint a + " + " + prettyprint b
+ | Mult (a, b) -> prettyprint a + " * " + prettyprint b
+ | Transpose a -> prettyprint a
+ | Assignment (e1, e2) -> "Assignment(" + (prettyprint e1) + ", " + (prettyprint e2) + ")"
+ | Variable v -> "Variable(" + v + ")"
+ | Print e -> "Print(" + (prettyprint e) + ")"
+
+
+
+
+
+
+
+
+let rec eval (e: Expr)(env: Env) : Expr * Env =
     match e with
-    | Mat matrix1 -> Mat matrix1
+    | Mat matrix1 -> Mat matrix1, env
     | PlusMinus (lhs,rhs,true) ->
         // eval lhs + eval rhs
-        let lres = eval lhs
-        let rres = eval rhs
+        let lres, env1 = eval lhs env
+        let rres, env2 = eval rhs env1
         
-        matPlus lres rres
+        matPlus lres rres,env2
     | PlusMinus (lhs,rhs,false) ->
         // eval lhs + eval rhs
-        let lres = eval lhs
-        let rres = eval rhs
+        let lres, env1 = eval lhs env
+        let rres, env2 = eval rhs env1
         
-        matMinus lres rres
+        matMinus lres rres, env2
     | Mult (lhs,rhs) ->
         // eval lhs + eval rhs
-        let lres = eval lhs
-        let rres = eval rhs
+        let lres, env1 = eval lhs env
+        let rres, env2 = eval rhs env1
 
-        matMult lres rres
+        matMult lres rres, env2
     | Transpose (inside) ->
-      let m = eval inside
+      let m, env1 = eval inside env
       let transposed = transpose m
-      transposed
+      transposed, env1 
+    | Variable v -> 
+      if env.ContainsKey v then
+        let value = env[v]
+        value, env
+      else
+        printfn "error: undefined variable"
+        exit 1
+    | Assignment (lhs, rhs) -> 
+      match lhs with
+      | Variable v ->
+        let rhsr, env1 = eval rhs env
+        let env2 = env1.Add (v, rhsr)
+        rhsr, env2
+      | _ -> 
+        printfn "error: left side must be variable"
+        exit 1
+    | Print e ->
+       let er, env1 = eval e env
+       printfn "%s" (prettyprint er)
+       er, env1

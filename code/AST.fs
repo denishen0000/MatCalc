@@ -16,3 +16,8 @@ type Expr =
     | PlusMinus of Expr * Expr * Boolean
     | Mult of Expr * Expr
     | Transpose of Expr
+    | Assignment of Expr*Expr
+    | Variable of string
+    | Print of Expr
+
+type Env = Map<string,Expr>
