@@ -42,9 +42,8 @@ let rec prettyprint(i: Expr): string =
    match a.mat with
      | Cols x -> matpp (col_to_row (Mat a))
      | Rows x -> matpp a
- | Plus (a, b) -> prettyprint a + " + " + prettyprint b
+ | PlusMinus (a, b,_) -> prettyprint a + " + " + prettyprint b
  | Mult (a, b) -> prettyprint a + " * " + prettyprint b
- | Minus (a, b) -> prettyprint a + " - " + prettyprint b
  | Transpose a -> prettyprint a
 
 let usage() =
@@ -60,11 +59,7 @@ let main args =
   let input = System.IO.File.ReadAllText filename
   let ast_maybe = parse input
   match ast_maybe with
-<<<<<<< HEAD
   | Some ast -> printfn "%A" (prettyprint (eval ast))
-=======
-  | Some ast -> printfn "%A" ((eval ast))
->>>>>>> c242bc2f9dc71245f5841143fca23265d0a44bfb
   | None -> printfn "Invalid matcalc!"
   0
 
