@@ -93,7 +93,7 @@ let matMult m1 m2 =
                 num_col = b_row.num_col
                 col_given = true
             }
-        |_ -> exit 1
+        |_ -> failwith "Unhandled error"
     | true, false  ->
       let rowCount1 = a.num_row
       let colCount1 = a.num_col
@@ -111,7 +111,7 @@ let matMult m1 m2 =
                 col_given = true
             }
         
-        |_ -> exit 1      
+        |_ -> failwith "Unhandled error"   
     | false, true  -> 
       let b_row = col_to_row (Mat b)
       let a_col = row_to_col (Mat a)
@@ -130,7 +130,7 @@ let matMult m1 m2 =
                 num_col = b_row.num_col
                 col_given = true
             }
-        |_ -> exit 1
+        |_ -> failwith "Unhandled error"
     | false, false ->
       let a_col = row_to_col (Mat a)
       let rowCount1 = a_col.num_row
@@ -148,10 +148,10 @@ let matMult m1 m2 =
                 num_col = b.num_col
                 col_given = true
             }
-        |_ -> exit 1
+        |_ -> failwith "Unhandled error"
   |_,_-> 
-       printfn "Error: can only multiply matrices"
-       exit 1  
+       failwith "Error: can only multiply matrices"
+       
     //have to finsih all case later. For now, assume the best-case version
 
 let add_two_rows (Row row1) (Row row2) =
@@ -179,9 +179,9 @@ let matPlus m1 m2 =
                 mat = Rows (List.map2 (fun (r1) (r2)-> add_two_rows r1 r2) rows_list1 rows_list2)
                 num_row = a.num_row
                 num_col = b.num_col
-                col_given = true
+                col_given = false
             }
-        |_ -> exit 1      
+        |_ -> failwith "Unhandled error"   
     | false, true  -> 
       let b_row = col_to_row (Mat b)
       let rowCount1 = a.num_row
@@ -197,9 +197,9 @@ let matPlus m1 m2 =
                 mat = Rows (List.map2 (fun (r1) (r2)-> add_two_rows r1 r2) rows_list1 rows_list2)
                 num_row = a.num_row
                 num_col = b_row.num_col
-                col_given = true
+                col_given = false
             }
-        |_ -> exit 1 
+        |_ -> failwith "Unhandled error"
     | true, false  -> 
       let a_row = col_to_row (Mat a)
       let rowCount1 = a_row.num_row
@@ -215,9 +215,9 @@ let matPlus m1 m2 =
                 mat = Rows (List.map2 (fun (r1) (r2)-> add_two_rows r1 r2) rows_list1 rows_list2)
                 num_row = a_row.num_row
                 num_col = b.num_col
-                col_given = true
+                col_given = false
             }
-        |_ -> exit 1      
+        |_ -> failwith "Unhandled error"      
     | true, true -> 
       let rowCount1 = a.num_row
       let colCount1 = a.num_col
@@ -234,10 +234,10 @@ let matPlus m1 m2 =
                 num_col = b.num_col
                 col_given = true
             }
-        |_ -> exit 1      
+        |_ -> failwith "Unhandled error"      
   |_,_-> 
-       printfn "Error: can only multiply matrices"
-       exit 1  
+    failwith "Error: can only multiply matrices"
+       
 
 let sub_two_rows (Row row1) (Row row2) =
     Row (List.map2 (fun (Num a) (Num b) -> Num(a-b)) row1 row2)
@@ -264,9 +264,9 @@ let matMinus m1 m2 =
                 mat = Rows (List.map2 (fun (r1) (r2)-> sub_two_rows r1 r2) rows_list1 rows_list2)
                 num_row = a.num_row
                 num_col = b.num_col
-                col_given = true
+                col_given = false
             }
-        |_ -> exit 1      
+        |_ -> failwith "Unhandled error"      
     | false, true  -> 
       let b_row = col_to_row (Mat b)
       let rowCount1 = a.num_row
@@ -282,9 +282,9 @@ let matMinus m1 m2 =
                 mat = Rows (List.map2 (fun (r1) (r2)-> sub_two_rows r1 r2) rows_list1 rows_list2)
                 num_row = a.num_row
                 num_col = b_row.num_col
-                col_given = true
+                col_given = false
             }
-        |_ -> exit 1 
+        |_ -> failwith "Unhandled error" 
     | true, false  -> 
       let a_row = col_to_row (Mat a)
       let rowCount1 = a_row.num_row
@@ -300,9 +300,9 @@ let matMinus m1 m2 =
                 mat = Rows (List.map2 (fun (r1) (r2)-> sub_two_rows r1 r2) rows_list1 rows_list2)
                 num_row = a_row.num_row
                 num_col = b.num_col
-                col_given = true
+                col_given = false
             }
-        |_ -> exit 1      
+        |_ -> failwith "Unhandled error"      
     | true, true -> 
       let rowCount1 = a.num_row
       let colCount1 = a.num_col
@@ -319,21 +319,21 @@ let matMinus m1 m2 =
                 num_col = b.num_col
                 col_given = true
             }
-        |_ -> exit 1      
+        |_ -> failwith "Unhandled error"      
   |_,_-> 
-       printfn "Error: can only multiply matrices"
-       exit 1  
+    failwith "Error: can only multiply matrices"
+      
 
 let rec eval (e: Expr) : Expr =
     match e with
     | Mat matrix1 -> Mat matrix1
-    | Plus (lhs,rhs) ->
+    | PlusMinus (lhs,rhs,true) ->
         // eval lhs + eval rhs
         let lres = eval lhs
         let rres = eval rhs
         
         matPlus lres rres
-    | Minus (lhs,rhs) ->
+    | PlusMinus (lhs,rhs,false) ->
         // eval lhs + eval rhs
         let lres = eval lhs
         let rres = eval rhs

@@ -60,7 +60,11 @@ let main args =
   let input = System.IO.File.ReadAllText filename
   let ast_maybe = parse input
   match ast_maybe with
+<<<<<<< HEAD
   | Some ast -> printfn "%A" (prettyprint (eval ast))
+=======
+  | Some ast -> printfn "%A" ((eval ast))
+>>>>>>> c242bc2f9dc71245f5841143fca23265d0a44bfb
   | None -> printfn "Invalid matcalc!"
   0
 
