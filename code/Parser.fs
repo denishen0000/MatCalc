@@ -139,7 +139,7 @@ let grammar = pleft expr peof <!> "grammar"
 let parse (input: string) : Expr option =
     // change DEBUG above to make the
     // <!> parser print or not print
-    let i = debug input
+    let i = prepare input
     match grammar i with
     | Success(ast,_) -> Some ast
     | Failure(_,_) -> None
