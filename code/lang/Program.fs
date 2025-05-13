@@ -19,7 +19,6 @@ let main args =
   match ast_maybe with
   | Some ast -> 
     let res = eval ast Map.empty 
-    printfn "%A" res
     let a,b = res
     let pretty = prettyprint a
     printfn "%s" pretty
