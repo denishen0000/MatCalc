@@ -1,1 +1,1 @@
-x:=row{1};y:=row{2};x:=row{3};x+y;z:=x+y
+x:=row{1};y:=row{2};x:=row{3};x+y;z:=x+y;row{3}
