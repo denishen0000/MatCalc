@@ -178,35 +178,25 @@ let rec seq_inner =
    
     <!> "seq_iinner"
 
-//experiment
-let ref  =
-    pleft (pad (parens <|> term <|> expr)) (pstr "?")
-    |>> Expr.REF
-    <!> "REF"
-
 let rec seq = 
     pseq
-        (pad (seq_inner<|> passign<|> ptranspose <|> mult <|> plusminus <|> ref <|> term <|> parens))
+        (pad (seq_inner<|> passign<|> ptranspose <|> mult <|> plusminus <|> term <|> parens))
         (pright (pad (pchar ';')) (pad expr))
         (fun (l, r) -> Expr.Sequence(l, r))
      <|> seq_inner
-     <|> pad (passign<|>ptranspose<|> mult<|> plusminus<|> ref <|> parens<|> term)
+     <|> pad (passign<|>ptranspose<|> mult<|> plusminus<|> parens<|> term)
      
    
     <!> "seq"
-
-
 
 exprImpl := 
     seq
     <|> ptranspose
     <|> mult
     <|> plusminus
-    <|> ref
     <|> parens
     <|> term
     <|> passign
-
     <!> "expression"
 
 // Grammar entry point (unchanged)
@@ -216,7 +206,7 @@ let grammar = pleft seq peof <!> "grammar"
 let parse (input: string) : Expr option =
     // change DEBUG above to make the
     // <!> parser print or not print
-    let i = prepare input
+    let i = debug input
     match grammar i with
     | Success(ast,_) -> Some ast
     | Failure(_,_) -> None

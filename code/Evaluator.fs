@@ -323,126 +323,6 @@ let matMinus m1 m2 =
   |_,_-> 
     failwith "Error: can only multiply matrices"
 
-
-//just an attempt at REF, don't mind me!
-
-
-//These three functions are the basic operations for Gausian elimination
-//in a matrix, swap the rows i and j.
-let rec swap_two_rows m (i: int) (j: int) =
-  match m with
-  | Mat a ->
-    match a.col_given with //might not need to check this as it should be checked in REF
-    | true -> failwith "Error: should not happen"
-    | false -> //matrix is given in rows
-      if i > a.num_row ||  j > a.num_row || i <= 0 || j <= 0 then
-        failwith "Error: Can only swap rows within the matrix"
-      else
-        //actual implementation starts here:
-        match a.mat with
-        | Cols _ -> failwith "should not happen (issue: swap rows has cols)"
-        | Rows rows -> 
-          let tempi = List.item (i-1) rows
-          let tempj = List.item (j-1) rows
-          let newM = rows 
-                     |> List.mapi (fun n x -> if n = i-1 then tempj else x) 
-                     |> List.mapi (fun n x -> if n = j-1 then tempi else x)
-          Expr.Mat {
-              mat = Rows newM
-              num_row = a.num_row
-              num_col = a.num_col
-              col_given = false
-          }
-  | _ -> failwith "Error: can only apply this to matrices" 
-
-
-//multiply a row by a non-zero integer
-let rec multiply_row_by_int m (target_row: int) (i: int) =
-  if i = 0 then
-    failwith "Error: cannot multiply a row by 0"
-  else
-    match m with
-    | Mat a ->
-      if target_row <= 0 || target_row > a.num_row then
-        failwith "Error: row must be within the matrix"
-      else
-        match a.mat with
-        | Rows rows ->
-          let new_target_row = (List.item (target_row - 1) rows) 
-                               |> (fun (Row a) -> a)
-                               |> List.map (fun (Num a) -> (int a*i))
-                               |> List.map (fun a -> Num a)
-                               |> (fun a -> (Row a))
-          let newM = rows |> List.mapi (fun n x -> if n = target_row-1 then new_target_row else x)
-          Expr.Mat {
-              mat = Rows newM
-              num_row = a.num_row
-              num_col = a.num_col
-              col_given = false
-          }
-        | _ -> failwith "should not happen"
-    | _ -> failwith "Error: This function can only be applied to a matrix"
-
-//add/subtract a multiple of a row to a different row
-let add_mult_of_row_to_diff_row m (applier: int) (applied: int) (value: int) =
-  if value = 0 then
-    failwith "Error: can not multiply rows by 0"
-  else
-    match m with
-    | Mat a ->
-      match a.mat with
-      |Cols _ -> failwith "should not happen" //cols should not appear here
-      |Rows rows ->
-          let M_multiplied_applier = multiply_row_by_int m applier value
-          match M_multiplied_applier with
-          | Mat b ->
-            match b.mat with
-              | Rows rows' ->
-                let applier_row = List.item (applier-1) rows'
-                let applied_row = List.item (applied-1) rows
-                let newM = rows 
-                         |> List.mapi (fun n x -> if n = (applied-1) then (add_two_rows applier_row applied_row) else x) 
-                Expr.Mat {
-                  mat = Rows newM
-                  num_row = a.num_row
-                  num_col = a.num_col
-                  col_given = false
-                }
-              | _ -> failwith "should not happen"
-          | _ -> failwith "should not happen" 
-    | _ -> failwith "Error: This function can only be applied to matrices"
-
-//only works for cases where pivot (diagonal values) is never zero, 
-//and currently is not recursive, so only gets the matrix one step closer
-let rec row_echelon_form m =
-  match m with
-  | Mat a ->
-    match a.col_given with //change all col cases to rows here
-    | true -> 
-      let row_m = col_to_row m
-      row_echelon_form (Expr.Mat row_m)
-    | false ->
-      //start of actual REF logic implementation
-      match a.mat with
-      | Cols _ -> failwith "should not happen" 
-      | Rows original_rows -> 
-        let rows = original_rows |> List.map (fun (Row a) -> a) //we have a Num list list
-        let pivot_row = rows.Head //Note, this only works in optimal cases
-        let pivot = 
-          match pivot_row.Head with
-          |Num n -> n //finally, the pivot in int form!
-        if pivot = 0 then //make sure we at least know if it's beyond the program's ability
-          printfn "Sorry, the program does not support this yet"
-          exit 1
-        else 
-          let prepped_row = pivot_row |> List.map (fun (Num n) -> Num (n/pivot)) //make the first element of pivot row 1
-          let new_m = 
-            match a.mat with
-            | Rows a -> a |> List.mapi (fun n x -> if n <> 0 then (sub_two_rows x (Row (prepped_row))) else Row(prepped_row)) |> (fun a -> (Rows a))
-            | Cols _-> failwith "should not happen"
-          Expr.Mat{a with mat = new_m}
-  | _ -> failwith "REF can only be operated on a matrix"
-
 //prettyprint and their helpers
 let numtostring(i: Number): string =
   match i with
@@ -480,7 +360,6 @@ let rec prettyprint(i: Expr): string =
  | Assignment (e1, e2) -> "Assignment(" + (prettyprint e1) + ", " + (prettyprint e2) + ")"
  | Variable v -> "Variable(" + v + ")"
  | Sequence (lhs,rhs) -> "should not get here"
- | REF a -> prettyprint a
 
 let rec eval (e: Expr)(env: Env) : Expr * Env =
     match e with
@@ -526,7 +405,3 @@ let rec eval (e: Expr)(env: Env) : Expr * Env =
     | Sequence (lhs, rhs) ->
         let lres, env1 = eval lhs env
         eval rhs env1
-    | REF (inside) ->
-      let m, env1 = eval inside env
-      let REFed = row_echelon_form m
-      REFed, env1 

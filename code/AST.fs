@@ -19,6 +19,5 @@ type Expr =
     | Assignment of Expr*Expr
     | Variable of string
     | Sequence of Expr*Expr
-    | REF of Expr
 
 type Env = Map<string,Expr>
