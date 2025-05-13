@@ -29,7 +29,7 @@ open AST
 
 let expr, exprImpl = recparser()
 
-let reserved = [ "print" ]
+let reserved = [ ]
 
 
 let pad p = pbetween pws0 p pws0
@@ -91,8 +91,19 @@ let pmatrix =
     |>> Expr.Mat
     <!> "matrix"
 
+
+let pvarchar: Parser<char> = pletter <|> pdigit <!> "pvarchar"
+let pvar: Parser<Expr> = pseq pletter (pmany0 pvarchar |>> stringify)
+                           (fun (c: char, s: string) -> (string c) + s)
+                           |>> (fun v ->
+                                 if List.contains v reserved then
+                                     failwith ("'" + v + "' is a reserved word.")
+                                 else
+                                     Variable v
+                               ) <!> "pvar"
+
 let term = 
-    pmatrix <!> "term"
+    pmatrix <|> pvar <!> "term"
 
 let parens =
     pbetween (pchar '(') expr (pchar ')')
@@ -147,39 +158,55 @@ let rec mult =
    
     <!> "mult"
 
-let pvarchar: Parser<char> = pletter <|> pdigit <!> "pvarchar"
-let pvar: Parser<Expr> = pseq pletter (pmany0 pvarchar |>> stringify)
-                           (fun (c: char, s: string) -> (string c) + s)
-                           |>> (fun v ->
-                                 if List.contains v reserved then
-                                     failwith ("'" + v + "' is a reserved word.")
-                                 else
-                                     Variable v
-                               ) <!> "pvar"
 
 
-let passign = pseq (pleft (pad pvar) (pad (pstr ":="))) (pad expr) Assignment <!> "passign"
 
-let print = pright (pad (pstr "print ")) expr |>> Print <!> "print"
 
+
+let passign = 
+    pseq 
+        (pleft (pad pvar) (pad (pstr ":="))) 
+        (pad (ptranspose <|> mult <|> plusminus <|> parens <|> term <|> pvar))
+        (fun (l, r) -> Expr.Assignment(l, r))
+    <!> "passign"
+
+let rec seq_inner = 
+    pseq
+        (pad (passign<|>ptranspose<|> mult <|> plusminus <|> term <|> parens))
+        (pright (pad (pchar ';')) (pad (passign<|>ptranspose<|> mult <|> plusminus  <|> term <|> parens)))
+        (fun (l, r) -> Expr.Sequence(l, r))
+   
+    <!> "seq_iinner"
+
+let rec seq = 
+    pseq
+        (pad (seq_inner<|> passign<|> ptranspose <|> mult <|> plusminus <|> term <|> parens))
+        (pright (pad (pchar ';')) (pad expr))
+        (fun (l, r) -> Expr.Sequence(l, r))
+     <|> seq_inner
+     <|> pad (passign<|>ptranspose<|> mult<|> plusminus<|> parens<|> term)
+     
+   
+    <!> "seq"
 
 exprImpl := 
-    ptranspose
+    seq
+    <|> ptranspose
     <|> mult
     <|> plusminus
     <|> parens
     <|> term
     <|> passign
-    <|> print
-    <|> pvar
     <!> "expression"
-    
-let grammar = pleft expr peof <!> "grammar"
+
+// Grammar entry point (unchanged)
+let grammar = pleft seq peof <!> "grammar"
+
 
 let parse (input: string) : Expr option =
     // change DEBUG above to make the
     // <!> parser print or not print
-    let i = prepare input
+    let i = debug input
     match grammar i with
     | Success(ast,_) -> Some ast
     | Failure(_,_) -> None

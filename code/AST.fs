@@ -18,6 +18,6 @@ type Expr =
     | Transpose of Expr
     | Assignment of Expr*Expr
     | Variable of string
-    | Print of Expr
+    | Sequence of Expr*Expr
 
 type Env = Map<string,Expr>

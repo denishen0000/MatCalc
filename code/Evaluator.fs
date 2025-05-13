@@ -1,6 +1,7 @@
 module Evaluator
 open Parser
 open AST
+open System
 
 //TODO implement matrix checker: is it an actual matrix?
 //TODO implement the checkers for all operations
@@ -322,8 +323,6 @@ let matMinus m1 m2 =
   |_,_-> 
     failwith "Error: can only multiply matrices"
 
-
-
 //prettyprint and their helpers
 let numtostring(i: Number): string =
   match i with
@@ -360,7 +359,7 @@ let rec prettyprint(i: Expr): string =
  | Transpose a -> prettyprint a
  | Assignment (e1, e2) -> "Assignment(" + (prettyprint e1) + ", " + (prettyprint e2) + ")"
  | Variable v -> "Variable(" + v + ")"
- | Print e -> "Print(" + (prettyprint e) + ")"
+ | Sequence (lhs,rhs) -> "should not get here"
 
 let rec eval (e: Expr)(env: Env) : Expr * Env =
     match e with
@@ -403,7 +402,6 @@ let rec eval (e: Expr)(env: Env) : Expr * Env =
       | _ -> 
         printfn "error: left side must be variable"
         exit 1
-    | Print e ->
-       let er, env1 = eval e env
-       printfn "%s" (prettyprint er)
-       er, env1
+    | Sequence (lhs, rhs) ->
+        let lres, env1 = eval lhs env
+        eval rhs env1

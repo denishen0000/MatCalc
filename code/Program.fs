@@ -17,7 +17,11 @@ let main args =
   let input = System.IO.File.ReadAllText filename
   let ast_maybe = parse input
   match ast_maybe with
-  | Some ast -> eval ast Map.empty |> ignore
+  | Some ast -> 
+    let res = eval ast Map.empty 
+    let a,b = res
+    let pretty = prettyprint a
+    printfn "%s" pretty
   | None -> printfn "Invalid matcalc!"
   0
 
