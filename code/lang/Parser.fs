@@ -111,7 +111,7 @@ let parens =
 
 
 let ptranspose =
-    pleft (pad (parens <|> term <|> expr)) (pstr "^T")
+    pleft (pad (parens <|> term<|> expr)) (pstr "^T")
     |>> Expr.Transpose
     <!> "transpose"
 
@@ -126,7 +126,7 @@ let rec mult_inner =
 let rec mult = 
     pseq
         (pad (mult_inner<|>ptranspose <|> term <|> parens))
-        (pright (pad (pchar '*')) (pad expr))
+        (pright (pad (pchar '*')) (pad ptranspose <|> term <|> parens))
         (fun (l, r) -> Expr.Mult(l, r))
      <|> mult_inner
    
@@ -148,12 +148,12 @@ let plusminus_inner =
 let plusminus = 
     pseq
         (pad (plusminus_inner <|> mult <|> ptranspose <|> term <|> parens))
-        (pright (pad (pchar '-')) (pad expr))
+        (pright (pad (pchar '-')) (pad ptranspose <|> term <|> parens))
         (fun (l, r) -> Expr.PlusMinus (l, r,false))
     <|>
     pseq
-        (pad (plusminus_inner <|> mult <|> ptranspose <|> term <|> parens))
-        (pright (pad (pchar '+')) (pad expr))
+        (pad (plusminus_inner <|>mult <|> ptranspose <|> term <|> parens))
+        (pright (pad (pchar '+')) (pad ptranspose <|> term <|> parens))
         (fun (l, r) -> Expr.PlusMinus(l, r, true))
     <|> plusminus_inner
     <!> "plusminus"
@@ -174,15 +174,15 @@ let passign =
 
 let rec seq_inner = 
     pseq
-        (pad (passign<|>plusminus<|> mult<|> ptranspose<|> term <|> parens))
-        (pright (pad (pchar ';')) (pad (passign<|>plusminus<|> mult<|> ptranspose<|> term <|> parens)))
+        (pad (passign<|>plusminus<|> mult<|> ptranspose<|> parens<|> term))
+        (pright (pad (pchar ';')) (pad (passign<|>plusminus<|> mult<|> ptranspose<|> parens<|> term)))
         (fun (l, r) -> Expr.Sequence(l, r))
    
     <!> "seq_iinner"
 
 let rec seq = 
     pseq
-        (pad (seq_inner<|> passign<|> plusminus<|> mult<|> ptranspose <|> term <|> parens))
+        (pad (seq_inner<|> passign<|> plusminus<|> mult<|> ptranspose <|> parens<|> term))
         (pright (pad (pchar ';')) (pad expr))
         (fun (l, r) -> Expr.Sequence(l, r))
      <|> seq_inner
