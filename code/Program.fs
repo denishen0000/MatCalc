@@ -24,4 +24,3 @@ let main args =
     printfn "%s" pretty
   | None -> printfn "Invalid matcalc!"
   0
-
