@@ -323,6 +323,18 @@ let matMinus m1 m2 =
   |_,_-> 
     failwith "Error: can only multiply matrices"
 
+let is_matrix (e: Expr) : bool =
+    match e with
+    | Mat m ->
+        match m.mat with
+        | Rows rows ->
+            List.length rows = m.num_row &&
+            List.forall (fun (Row nums) -> List.length nums = m.num_col) rows
+        | Cols cols ->
+            List.length cols = m.num_col &&
+            List.forall (fun (Col nums) -> List.length nums = m.num_row) cols
+    | _ -> false
+
 //prettyprint and their helpers
 let numtostring(i: Number): string =
   match i with
@@ -363,7 +375,11 @@ let rec prettyprint(i: Expr): string =
 
 let rec eval (e: Expr)(env: Env) : Expr * Env =
     match e with
-    | Mat matrix1 -> Mat matrix1, env
+    | Mat matrix1 -> 
+      if is_matrix e then
+        Mat matrix1, env
+      else 
+        failwith "One of the inputted matrices is not an actual matrix"
     | PlusMinus (lhs,rhs,true) ->
         // eval lhs + eval rhs
         let lres, env1 = eval lhs env

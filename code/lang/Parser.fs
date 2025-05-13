@@ -115,32 +115,6 @@ let ptranspose =
     |>> Expr.Transpose
     <!> "transpose"
 
-
-let plusminus_inner = 
-    pseq
-        (pad (ptranspose <|> term <|> parens))
-        (pright (pad (pchar '-')) (pad ptranspose <|> term <|> parens))
-        (fun (l, r) -> Expr.PlusMinus (l, r,false))
-    <|>
-    pseq
-        (pad (ptranspose <|> term <|> parens))
-        (pright (pad (pchar '+')) (pad ptranspose <|> term <|> parens))
-        (fun (l, r) -> Expr.PlusMinus(l, r, true))
-    <!> "plusminus"
-
-let plusminus = 
-    pseq
-        (pad (plusminus_inner <|> ptranspose <|> term <|> parens))
-        (pright (pad (pchar '-')) (pad expr))
-        (fun (l, r) -> Expr.PlusMinus (l, r,false))
-    <|>
-    pseq
-        (pad (plusminus_inner <|> ptranspose <|> term <|> parens))
-        (pright (pad (pchar '+')) (pad expr))
-        (fun (l, r) -> Expr.PlusMinus(l, r, true))
-    <|> plusminus_inner
-    <!> "plusminus"
-
 let rec mult_inner = 
     pseq
         (pad (ptranspose <|> term <|> parens))
@@ -159,6 +133,34 @@ let rec mult =
     <!> "mult"
 
 
+let plusminus_inner = 
+    pseq
+        (pad (mult <|> ptranspose <|> term <|> parens))
+        (pright (pad (pchar '-')) (pad mult <|> ptranspose <|> term <|> parens))
+        (fun (l, r) -> Expr.PlusMinus (l, r,false))
+    <|>
+    pseq
+        (pad (mult <|> ptranspose <|> term <|> parens))
+        (pright (pad (pchar '+')) (pad mult <|> ptranspose <|> term <|> parens))
+        (fun (l, r) -> Expr.PlusMinus(l, r, true))
+    <!> "plusminus"
+
+let plusminus = 
+    pseq
+        (pad (plusminus_inner <|> mult <|> ptranspose <|> term <|> parens))
+        (pright (pad (pchar '-')) (pad expr))
+        (fun (l, r) -> Expr.PlusMinus (l, r,false))
+    <|>
+    pseq
+        (pad (plusminus_inner <|> mult <|> ptranspose <|> term <|> parens))
+        (pright (pad (pchar '+')) (pad expr))
+        (fun (l, r) -> Expr.PlusMinus(l, r, true))
+    <|> plusminus_inner
+    <!> "plusminus"
+
+
+
+
 
 
 
@@ -166,34 +168,34 @@ let rec mult =
 let passign = 
     pseq 
         (pleft (pad pvar) (pad (pstr ":="))) 
-        (pad (ptranspose <|> mult <|> plusminus <|> parens <|> term <|> pvar))
+        (pad (plusminus<|> mult<|> ptranspose<|> parens <|> term <|> pvar))
         (fun (l, r) -> Expr.Assignment(l, r))
     <!> "passign"
 
 let rec seq_inner = 
     pseq
-        (pad (passign<|>ptranspose<|> mult <|> plusminus <|> term <|> parens))
-        (pright (pad (pchar ';')) (pad (passign<|>ptranspose<|> mult <|> plusminus  <|> term <|> parens)))
+        (pad (passign<|>plusminus<|> mult<|> ptranspose<|> term <|> parens))
+        (pright (pad (pchar ';')) (pad (passign<|>plusminus<|> mult<|> ptranspose<|> term <|> parens)))
         (fun (l, r) -> Expr.Sequence(l, r))
    
     <!> "seq_iinner"
 
 let rec seq = 
     pseq
-        (pad (seq_inner<|> passign<|> ptranspose <|> mult <|> plusminus <|> term <|> parens))
+        (pad (seq_inner<|> passign<|> plusminus<|> mult<|> ptranspose <|> term <|> parens))
         (pright (pad (pchar ';')) (pad expr))
         (fun (l, r) -> Expr.Sequence(l, r))
      <|> seq_inner
-     <|> pad (passign<|>ptranspose<|> mult<|> plusminus<|> parens<|> term)
+     <|> pad (passign<|>plusminus<|> mult<|> ptranspose<|> parens<|> term)
      
    
     <!> "seq"
 
 exprImpl := 
     seq
-    <|> ptranspose
-    <|> mult
     <|> plusminus
+    <|> mult
+    <|> ptranspose
     <|> parens
     <|> term
     <|> passign
@@ -206,7 +208,7 @@ let grammar = pleft seq peof <!> "grammar"
 let parse (input: string) : Expr option =
     // change DEBUG above to make the
     // <!> parser print or not print
-    let i = debug input
+    let i = prepare input
     match grammar i with
     | Success(ast,_) -> Some ast
     | Failure(_,_) -> None
