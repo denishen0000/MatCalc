@@ -74,7 +74,7 @@ let multiply cols rows =
     ) cols
     
 let matMult m1 m2 =
-  match m1,m2 with
+  match m2,m1 with
   | Mat a, Mat b ->
     match a.col_given, b.col_given with 
     | true, true   -> 
@@ -83,15 +83,15 @@ let matMult m1 m2 =
       let colCount1 = a.num_col
       let rowCount2 = b_row.num_row
       let colCount2 = b_row.num_col
-      if not (colCount1 = rowCount2) then 
+      if not (colCount2 = rowCount1) then 
         failwith "Cannot multiply such matrices"
       else
         match a.mat, b_row.mat with
         | Cols cols_list, Rows rows_list ->
           Expr.Mat {
                 mat = Cols (multiply cols_list rows_list)
-                num_row = a.num_row
-                num_col = b_row.num_col
+                num_row = b_row.num_row
+                num_col = a.num_col
                 col_given = true
             }
         |_ -> failwith "Unhandled error"
@@ -100,15 +100,17 @@ let matMult m1 m2 =
       let colCount1 = a.num_col
       let rowCount2 = b.num_row
       let colCount2 = b.num_col
-      if not (colCount1 = rowCount2) then 
+      printfn "%A" a
+      printfn "%A" b
+      if not (colCount2 = rowCount1) then 
         failwith "Cannot multiply such matrices"
       else
         match a.mat, b.mat with
         | Cols cols_list, Rows rows_list ->
           Expr.Mat {
                 mat = Cols (multiply cols_list rows_list)
-                num_row = a.num_row
-                num_col = b.num_col
+                num_row = b.num_row
+                num_col = a.num_col
                 col_given = true
             }
         
@@ -120,15 +122,15 @@ let matMult m1 m2 =
       let colCount1 = a_col.num_col
       let rowCount2 = b_row.num_row
       let colCount2 = b_row.num_col
-      if not (colCount1 = rowCount2) then 
+      if not (colCount2 = rowCount1) then 
         failwith "Cannot multiply such matrices"
       else
         match a_col.mat, b_row.mat with
         | Cols cols_list, Rows rows_list ->
           Expr.Mat {
                 mat = Cols (multiply cols_list rows_list)
-                num_row = a_col.num_row
-                num_col = b_row.num_col
+                num_row = b_row.num_row
+                num_col = a_col.num_col
                 col_given = true
             }
         |_ -> failwith "Unhandled error"
@@ -138,22 +140,20 @@ let matMult m1 m2 =
       let colCount1 = a_col.num_col
       let rowCount2 = b.num_row
       let colCount2 = b.num_col
-      if not (colCount1 = rowCount2) then 
+      if not (colCount2 = rowCount1) then 
         failwith "Cannot multiply such matrices"
       else
         match a_col.mat, b.mat with
         | Cols cols_list, Rows rows_list ->
           Expr.Mat {
                 mat = Cols (multiply cols_list rows_list)
-                num_row = a_col.num_row
-                num_col = b.num_col
+                num_row = b.num_row
+                num_col = a_col.num_col
                 col_given = true
             }
         |_ -> failwith "Unhandled error"
   |_,_-> 
        failwith "Error: can only multiply matrices"
-       
-    //have to finsih all case later. For now, assume the best-case version
 
 let add_two_rows (Row row1) (Row row2) =
     Row (List.map2 (fun (Num a) (Num b) -> Num( a+b)) row1 row2)
@@ -364,7 +364,9 @@ let rec prettyprint(i: Expr): string =
  match i with
  | Mat a -> 
    match a.mat with
-     | Cols x -> matpp (col_to_row (Mat a))
+     | Cols x ->
+       printfn "%A" a
+       matpp (col_to_row (Mat a))
      | Rows x -> matpp a
  | PlusMinus (a, b,_) -> prettyprint a + " + " + prettyprint b
  | Mult (a, b) -> prettyprint a + " * " + prettyprint b
