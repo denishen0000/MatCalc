@@ -3,8 +3,6 @@ open Parser
 open AST
 open System
 
-//TODO implement matrix checker: is it an actual matrix?
-//TODO implement the checkers for all operations
 
 let transpose matrix =
     match matrix with
@@ -100,8 +98,6 @@ let matMult m1 m2 =
       let colCount1 = a.num_col
       let rowCount2 = b.num_row
       let colCount2 = b.num_col
-      printfn "%A" a
-      printfn "%A" b
       if not (colCount2 = rowCount1) then 
         failwith "Cannot multiply such matrices"
       else
@@ -365,7 +361,6 @@ let rec prettyprint(i: Expr): string =
  | Mat a -> 
    match a.mat with
      | Cols x ->
-       printfn "%A" a
        matpp (col_to_row (Mat a))
      | Rows x -> matpp a
  | PlusMinus (a, b,_) -> prettyprint a + " + " + prettyprint b
