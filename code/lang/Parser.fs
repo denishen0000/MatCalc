@@ -105,7 +105,7 @@ let rec mult_inner =
 let rec mult = 
     pseq
         (pad (mult_inner<|>ptranspose <|> term <|> parens))
-        (pright (pad (pchar '*')) (pad ptranspose <|> term <|> parens))
+        (pright (pad (pchar '*')) (pad expr))
         (fun (l, r) -> Expr.Mult(l, r))
      <|> mult_inner
    
@@ -132,7 +132,7 @@ let plusminus =
     <|>
     pseq
         (pad (plusminus_inner <|>mult <|> ptranspose <|> term <|> parens))
-        (pright (pad (pchar '+')) (pad ptranspose <|> term <|> parens))
+        (pright (pad (pchar '+')) (pad expr))
         (fun (l, r) -> Expr.PlusMinus(l, r, true))
     <|> plusminus_inner
     <!> "plusminus"
