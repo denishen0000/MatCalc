@@ -7,7 +7,6 @@ open AST
 open Evaluator
 [<TestClass>]
 type Test1 () =
-
     let rec findSlnDirectory (dir: string) : string =
       let slnFiles = System.IO.Directory.GetFiles(dir, "*.sln")
       if slnFiles.Length > 0 then dir
